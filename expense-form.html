@@ -2,128 +2,352 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>Добавить расход</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>Sushi Tracker – расход</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+
   <style>
+    :root {
+      --bg: #f2f2f7;
+      --card-bg: #ffffff;
+      --text-primary: #000000;
+      --text-secondary: #6b6b6f;
+      --accent: #007aff;
+      --border-subtle: rgba(60,60,67,0.18);
+      --input-bg: #f2f2f7;
+      --danger: #ff3b30;
+      --placeholder: #a1a1aa;
+    }
+
+    body.theme-dark {
+      --bg: #000000;
+      --card-bg: #1c1c1e;
+      --text-primary: #ffffff;
+      --text-secondary: #98989f;
+      --accent: #0a84ff;
+      --border-subtle: rgba(235,235,245,0.2);
+      --input-bg: #2c2c2e;
+      --danger: #ff453a;
+      --placeholder: #6b6b6f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      margin: 16px;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, system-ui, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
     }
-    h3 {
-      margin-top: 0;
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
     }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
     label {
       display: block;
-      margin-top: 12px;
-      font-size: 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
     }
-    input, select, textarea, button {
+
+    input[type="number"],
+    select,
+    textarea {
       width: 100%;
-      padding: 8px;
-      margin-top: 4px;
-      box-sizing: border-box;
-      font-size: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
     }
-    button {
-      margin-top: 16px;
+
+    input[type="number"]::placeholder,
+    textarea::placeholder {
+      color: var(--placeholder);
+    }
+
+    select {
+      padding-right: 28px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--placeholder) 50%),
+                        linear-gradient(-45deg, transparent 50%, var(--placeholder) 50%);
+      background-position: calc(100% - 14px) 50%, calc(100% - 8px) 50%;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .helper {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .error {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--danger);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border-radius: 999px;
+      border: none;
+      padding: 12px 16px;
+      font-size: 17px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      margin-top: 6px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-primary:active {
+      opacity: 0.85;
+      transform: translateY(1px);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-align: center;
     }
   </style>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-  <h3>Добавить расход</h3>
+  <div class="container">
+    <div class="card">
+      <h1 class="title">Новый расход</h1>
+      <p class="subtitle">Введи сумму, выбери категорию и добавь короткий комментарий.</p>
 
-  <label>Сумма (например 350):</label>
-  <input type="number" id="amount" step="0.01" min="0" />
+      <form id="expense-form">
+        <div class="input-group">
+          <label for="amount">Сумма, ₴</label>
+          <input
+            type="number"
+            id="amount"
+            inputmode="decimal"
+            step="0.01"
+            min="0"
+            placeholder="Например: 1350"
+            required
+          />
+        </div>
 
-  <label>Категория:</label>
-  <select id="category">
-    <option value="">Выберите категорию</option>
-    <option value="Продукты">Продукты</option>
-    <option value="Бензин">Бензин</option>
-    <option value="Упаковка">Упаковка</option>
-    <option value="Зарплата">Зарплата</option>
-    <option value="Прочее">Прочее</option>
-    <option value="Коммуналка">Коммуналка</option>
-    <option value="Реклама">Реклама</option>
-    <option value="Изъятие_с_кассы">Изъятие_с_кассы</option>
-  </select>
+        <div class="input-group">
+          <label for="category">Категория</label>
+          <select id="category" required>
+            <option value="" disabled selected>Выберите категорию</option>
+            <option value="Продукты">Продукты</option>
+            <option value="Бензин">Бензин</option>
+            <option value="Упаковка">Упаковка</option>
+            <option value="Зарплата">Зарплата</option>
+            <option value="Коммуналка">Коммуналка</option>
+            <option value="Реклама">Реклама</option>
+            <option value="Изъятие с кассы">Изъятие с кассы</option>
+            <option value="Прочее">Прочее</option>
+          </select>
+        </div>
 
-  <label>Подкатегория:</label>
-  <select id="subcategory">
-    <option value="">Сначала выберите категорию</option>
-  </select>
+        <div class="input-group">
+          <label for="subcategory">Подкатегория</label>
+          <select id="subcategory">
+            <option value="" selected>Сначала выберите категорию</option>
+          </select>
+          <div class="helper">Например: «Суши продукты», «АТБ», «Генератор».</div>
+        </div>
 
-  <label>Комментарий (что купили):</label>
-  <textarea id="comment" rows="3" placeholder="Например: лосось, рис, соус"></textarea>
+        <div class="input-group">
+          <label for="comment">Комментарий</label>
+          <textarea
+            id="comment"
+            placeholder="Например: лосось, рис, соус"
+          ></textarea>
+        </div>
 
-  <button id="sendBtn">Отправить</button>
+        <div id="error" class="error" style="display:none;"></div>
+
+        <button type="submit" class="btn-primary">Отправить</button>
+      </form>
+
+      <div class="footer-note">
+        После отправки можешь прикрепить фото чека прямо в чат.
+      </div>
+    </div>
+  </div>
 
   <script>
     const tg = window.Telegram.WebApp;
+    tg.ready();
 
-    const subcategoriesMap = {
-      "Продукты": ["Суши", "МЕТРО", "Салтовский", "Базар", "АТБ", "Прочее"],
-      "Бензин": ["Генератор"],
-      "Упаковка": ["Соусники", "Бабич"],
-      "Коммуналка": ["Свет", "Канализация", "Газ"],
-      "Зарплата": ["—"],
-      "Прочее": ["—"],
-      "Реклама": ["—"],
-      "Изъятие_с_кассы": ["—"]
+    // Тема от Telegram (dark / light)
+    if (tg.colorScheme === "dark") {
+      document.body.classList.add("theme-dark");
+    } else {
+      document.body.classList.add("theme-light");
+    }
+
+    const CATEGORY_MAP = {
+      "Продукты": [
+        "Суши продукты",
+        "Продукты (МЕТРО)",
+        "Продукты (АТБ)",
+        "Продукты (базар)",
+        "Продукты (другое)"
+      ],
+      "Бензин": [
+        "Генератор",
+        "Другое"
+      ],
+      "Упаковка": [
+        "Соусники/салфетки/фольга (Бабич)",
+        "Коробки",
+        "Плёнка",
+        "Пакеты",
+        "Другое"
+      ],
+      "Коммуналка": [
+        "Свет",
+        "Газ",
+        "Канализация",
+        "Вода",
+        "Другое"
+      ],
+      "Зарплата": [
+        "Кухня",
+        "Курьеры",
+        "Админ",
+        "Другое"
+      ],
+      "Реклама": [
+        "Instagram",
+        "Facebook",
+        "Google",
+        "Flyers",
+        "Другое"
+      ],
+      "Изъятие с кассы": [
+        "Личное",
+        "Для бизнеса",
+        "Другое"
+      ],
+      "Прочее": [
+        "Прочее"
+      ]
     };
 
     const categorySelect = document.getElementById("category");
     const subcategorySelect = document.getElementById("subcategory");
-    const amountInput = document.getElementById("amount");
-    const commentInput = document.getElementById("comment");
-    const sendBtn = document.getElementById("sendBtn");
+    const form = document.getElementById("expense-form");
+    const errorBox = document.getElementById("error");
 
     categorySelect.addEventListener("change", () => {
       const cat = categorySelect.value;
+      const subs = CATEGORY_MAP[cat] || [];
+
       subcategorySelect.innerHTML = "";
-      if (!cat || !subcategoriesMap[cat]) {
+
+      if (!subs.length) {
         const opt = document.createElement("option");
         opt.value = "";
-        opt.textContent = "Подкатегория не выбрана";
+        opt.textContent = "Подкатегория не требуется";
         subcategorySelect.appendChild(opt);
         return;
       }
-      subcategoriesMap[cat].forEach(sc => {
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Выберите подкатегорию";
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      subcategorySelect.appendChild(placeholder);
+
+      subs.forEach((s) => {
         const opt = document.createElement("option");
-        opt.value = sc;
-        opt.textContent = sc;
+        opt.value = s;
+        opt.textContent = s;
         subcategorySelect.appendChild(opt);
       });
     });
 
-    sendBtn.addEventListener("click", () => {
-      const amount = parseFloat(amountInput.value);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+
+      const amount = parseFloat(document.getElementById("amount").value.replace(",", "."));
       const category = categorySelect.value;
       const subcategory = subcategorySelect.value;
-      const comment = commentInput.value.trim();
+      const comment = document.getElementById("comment").value.trim();
 
       if (!amount || amount <= 0) {
-        alert("Укажи сумму.");
-        return;
-      }
-      if (!category) {
-        alert("Выбери категорию.");
+        errorBox.textContent = "Введите корректную сумму.";
+        errorBox.style.display = "block";
         return;
       }
 
-      const data = {
+      if (!category) {
+        errorBox.textContent = "Выберите категорию.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      const payload = {
         amount,
         category,
-        subcategory: subcategory || "",
+        subcategory,
         comment
       };
 
-      tg.sendData(JSON.stringify(data));
-      tg.close();
+      try {
+        tg.sendData(JSON.stringify(payload));
+        tg.close();
+      } catch (err) {
+        errorBox.textContent = "Ошибка отправки данных. Попробуйте ещё раз.";
+        errorBox.style.display = "block";
+        console.error(err);
+      }
     });
-
-    tg.expand();
   </script>
 </body>
 </html>
